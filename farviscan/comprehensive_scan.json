@@ -1,0 +1,44 @@
+{
+  "scan_info": {
+    "target": "127.0.0.1",
+    "start_time": "2026-04-09T19:14:03.533288",
+    "end_time": "2026-04-09T19:14:11.885829",
+    "total_hosts": 1,
+    "hosts_up": 1,
+    "scan_args": {
+      "target": "127.0.0.1",
+      "ports": "1-100",
+      "timing": "normal",
+      "max_threads": 25,
+      "timeout": 3.0,
+      "syn_scan": false,
+      "tcp_connect": false,
+      "udp_scan": false,
+      "ping_scan": false,
+      "service_version": true,
+      "os_detection": false
+    },
+    "scan_stats": {
+      "hosts_scanned": 1,
+      "hosts_up": 1,
+      "ports_scanned": 100,
+      "ports_open": 0,
+      "bytes_sent": 0,
+      "bytes_received": 0,
+      "scan_duration_seconds": 8.400379,
+      "hosts_per_second": 0.11904224797476401,
+      "ports_per_second": 11.9042247974764
+    }
+  },
+  "hosts": [
+    {
+      "ip": "127.0.0.1",
+      "hostname": "kubernetes.docker.internal",
+      "status": "up",
+      "ping_time": 0.18739700317382812,
+      "scan_time": "2026-04-09T19:14:03.543242",
+      "ports": [],
+      "os_info": null
+    }
+  ]
+}

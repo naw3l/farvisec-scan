@@ -1,0 +1,237 @@
+# Farviscan Default Configuration
+# This file contains default settings for the Farviscan network scanner
+
+# Default scanning options
+default_timing: normal
+default_timeout: 3.0
+default_max_threads: 100
+default_ports: common
+
+# Network settings
+dns_timeout: 2.0
+icmp_timeout: 1.0
+max_retries: 3
+
+# Output settings
+default_output_format: console
+max_output_lines: 10000
+
+# Security settings
+require_root_for_syn: true
+allow_privileged_ports: false
+rate_limit_enabled: true
+
+# Performance tuning
+socket_buffer_size: 8192
+connection_pool_size: 50
+
+# Scan profiles
+profiles:
+  quick:
+    name: quick
+    description: Quick scan of common ports
+    ports: common
+    timing: aggressive
+    max_threads: 100
+    service_detection: false
+    os_detection: false
+    timeout: 1.0
+
+  comprehensive:
+    name: comprehensive
+    description: Comprehensive scan with service detection
+    ports: 1-65535
+    timing: normal
+    max_threads: 50
+    service_detection: true
+    os_detection: true
+    timeout: 5.0
+
+  stealth:
+    name: stealth
+    description: Stealth scan with slow timing
+    ports: common
+    timing: sneaky
+    max_threads: 10
+    service_detection: true
+    os_detection: false
+    timeout: 10.0
+
+  web:
+    name: web
+    description: Web services focused scan
+    ports: web_ports
+    timing: normal
+    max_threads: 50
+    service_detection: true
+    os_detection: false
+    timeout: 3.0
+
+  database:
+    name: database
+    description: Database services scan
+    ports: database_ports
+    timing: normal
+    max_threads: 25
+    service_detection: true
+    os_detection: false
+    timeout: 5.0
+
+# Port lists
+port_lists:
+  common:
+    - 21    # FTP
+    - 22    # SSH
+    - 23    # Telnet
+    - 25    # SMTP
+    - 53    # DNS
+    - 80    # HTTP
+    - 110   # POP3
+    - 143   # IMAP
+    - 443   # HTTPS
+    - 993   # IMAPS
+    - 995   # POP3S
+    - 1433  # MSSQL
+    - 3306  # MySQL
+    - 3389  # RDP
+    - 5432  # PostgreSQL
+    - 5900  # VNC
+
+  web_ports:
+    - 80    # HTTP
+    - 443   # HTTPS
+    - 8000  # HTTP alternate
+    - 8001  # HTTP alternate
+    - 8080  # HTTP proxy
+    - 8443  # HTTPS alternate
+    - 8888  # HTTP alternate
+    - 9000  # HTTP alternate
+    - 9090  # HTTP alternate
+
+  database_ports:
+    - 1433  # Microsoft SQL Server
+    - 1521  # Oracle
+    - 3306  # MySQL/MariaDB
+    - 5432  # PostgreSQL
+    - 6379  # Redis
+    - 27017 # MongoDB
+    - 11211 # Memcached
+
+  mail_ports:
+    - 25    # SMTP
+    - 110   # POP3
+    - 143   # IMAP
+    - 465   # SMTPS
+    - 587   # SMTP submission
+    - 993   # IMAPS
+    - 995   # POP3S
+
+  remote_access:
+    - 22    # SSH
+    - 23    # Telnet
+    - 3389  # RDP
+    - 5900  # VNC
+    - 5901  # VNC
+    - 5902  # VNC
+
+  top_100:
+    - 7     # Echo
+    - 9     # Discard
+    - 13    # Daytime
+    - 21    # FTP
+    - 22    # SSH
+    - 23    # Telnet
+    - 25    # SMTP
+    - 26    # RSFTP
+    - 37    # Time
+    - 53    # DNS
+    - 79    # Finger
+    - 80    # HTTP
+    - 81    # HTTP alternate
+    - 88    # Kerberos
+    - 106   # POP3
+    - 110   # POP3
+    - 111   # RPC
+    - 113   # Auth
+    - 119   # NNTP
+    - 135   # RPC
+    - 139   # NetBIOS
+    - 143   # IMAP
+    - 144   # News
+    - 179   # BGP
+    - 199   # SMUX
+    - 389   # LDAP
+    - 427   # SLP
+    - 443   # HTTPS
+    - 444   # SNPP
+    - 445   # SMB
+    - 465   # SMTPS
+    - 513   # Login
+    - 514   # Shell
+    - 515   # Printer
+    - 543   # KLogin
+    - 544   # KShell
+    - 548   # AFP
+    - 554   # RTSP
+    - 587   # SMTP
+    - 631   # IPP
+    - 646   # LDP
+    - 873   # Rsync
+    - 990   # FTPS
+    - 993   # IMAPS
+    - 995   # POP3S
+    - 1025  # NFS
+    - 1026  # Calendar
+    - 1027  # IRC
+    - 1028  # Unknown
+    - 1029  # Unknown
+    - 1110  # NFSd
+    - 1433  # MSSQL
+    - 1720  # H.323
+    - 1723  # PPTP
+    - 1755  # MMS
+    - 1900  # UPnP
+    - 2000  # Cisco
+    - 2001  # Cisco
+    - 2049  # NFS
+    - 2121  # FTP
+    - 2717  # PN
+    - 3000  # HTTP
+    - 3128  # Proxy
+    - 3306  # MySQL
+    - 3389  # RDP
+    - 3986  # Mapper
+    - 4899  # Radmin
+    - 5000  # UPnP
+    - 5009  # Airport
+    - 5051  # ITA Agent
+    - 5060  # SIP
+    - 5101  # Yahoo
+    - 5190  # AIM
+    - 5357  # WSD
+    - 5432  # PostgreSQL
+    - 5631  # PCAnywhere
+    - 5666  # NRPE
+    - 5800  # VNC
+    - 5900  # VNC
+    - 6000  # X11
+    - 6001  # X11
+    - 6646  # McAfee
+    - 7070  # RealServer
+    - 8000  # HTTP
+    - 8008  # HTTP
+    - 8009  # AJP
+    - 8080  # HTTP
+    - 8081  # HTTP
+    - 8443  # HTTPS
+    - 8888  # HTTP
+    - 9100  # JetDirect
+    - 9999  # Urchin
+    - 10000 # Webmin
+    - 32768 # Filenet
+    - 49152 # Unknown
+    - 49153 # Unknown
+    - 49154 # Unknown
+    - 49155 # Unknown
+    - 49156 # Unknown
+    - 49157 # Unknown

@@ -1,0 +1,3 @@
+"""
+Farviscan utilities package.
+"""
