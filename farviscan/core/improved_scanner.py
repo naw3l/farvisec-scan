@@ -12,6 +12,7 @@ from typing import List, Dict, Any, Optional
 
 from .base_scanner import BaseScanner, ScannerType, ScanResult, AggressionLevel, ScannerFactory
 from .improved_host_discovery import ImprovedHostDiscovery, PingType, PingResult
+from .improved_port_scanner import ImprovedPortScanner, PortScanResult
 from ..utils.config_parser import FarviscanConfig, ConfigManager
 from ..utils.network_utils import NetworkUtils
 from ..utils.output_formatter import ScanResults, HostResult, PortResult
@@ -66,8 +67,12 @@ class ImprovedFarviscanEngine:
                 ScannerType.HOST_DISCOVERY, self.config
             )
 
+            # Port scanner
+            scanners[ScannerType.PORT_SCANNER] = ScannerFactory.create_scanner(
+                ScannerType.PORT_SCANNER, self.config
+            )
+
             # Additional scanners would be initialized here
-            # scanners[ScannerType.PORT_SCANNER] = ScannerFactory.create_scanner(...)
             # scanners[ScannerType.SERVICE_DETECTION] = ScannerFactory.create_scanner(...)
 
             self.logger.info(f"Initialized {len(scanners)} scanner types")
@@ -166,8 +171,7 @@ class ImprovedFarviscanEngine:
                 return self._create_ping_only_result(target, start_time, live_hosts)
 
             # Phase 2: Port Scanning
-            # (Would be implemented with port scanner)
-            scanned_hosts = self._convert_ping_results_to_host_results(live_hosts)
+            scanned_hosts = self._execute_port_scanning(live_hosts)
 
             # Phase 3: Service Detection (if enabled)
             if self.scan_config['scan_types']['service_detection']:
@@ -213,6 +217,77 @@ class ImprovedFarviscanEngine:
         self.logger.info(f"Host discovery completed: {len(live_hosts)} live hosts found")
 
         return live_hosts
+
+    def _execute_port_scanning(self, ping_results: List[PingResult]) -> List[HostResult]:
+        """Execute port scanning phase."""
+        self.logger.info("Phase 2: Port Scanning")
+
+        port_scanner = self.scanners.get(ScannerType.PORT_SCANNER)
+        if not port_scanner:
+            self.logger.warning("Port scanner not available, skipping port scan")
+            return self._convert_ping_results_to_host_results(ping_results)
+
+        # Get port configuration
+        config_manager = ConfigManager()
+        ports = config_manager.get_port_list(self.scan_config['ports'])
+        self.logger.info(f"Scanning {len(ports)} ports per host")
+
+        # Determine scan type
+        scan_type = 'tcp_connect'
+        if self.scan_config['scan_types']['syn_scan']:
+            scan_type = 'syn'
+
+        # Convert ping results to host results and scan ports
+        host_results = []
+
+        for ping_result in ping_results:
+            if not ping_result.success:
+                continue
+
+            # Convert to host result
+            host_result = HostResult(
+                ip=ping_result.target,
+                hostname=ping_result.hostname,
+                status='up',
+                ping_time=ping_result.response_time,
+                ports=[],
+                scan_time=datetime.fromtimestamp(ping_result.timestamp)
+            )
+
+            try:
+                # Scan ports on this host
+                port_results = port_scanner.scan(
+                    ping_result.target,
+                    ports=ports,
+                    scan_type=scan_type,
+                    aggression=self.timing_config['aggression_level'],
+                    max_workers=self.timing_config['max_threads']
+                )
+
+                # Convert port results to PortResult objects for host
+                for port_result in port_results:
+                    if port_result.state == 'open':
+                        port_obj = PortResult(
+                            port=port_result.port,
+                            protocol=port_result.protocol,
+                            state=port_result.state,
+                            service=port_result.service,
+                            banner=port_result.banner
+                        )
+                        host_result.ports.append(port_obj)
+
+                self.logger.info(f"Port scan completed for {ping_result.target}: "
+                               f"{len(host_result.ports)} open ports found")
+
+            except Exception as e:
+                self.logger.error(f"Port scanning failed for {ping_result.target}: {e}")
+
+            host_results.append(host_result)
+
+        total_open_ports = sum(len(host.ports) for host in host_results)
+        self.logger.info(f"Port scanning completed: {total_open_ports} total open ports found")
+
+        return host_results
 
     def _execute_service_detection(self, hosts: List[HostResult]) -> List[HostResult]:
         """Execute service detection phase (placeholder)."""
